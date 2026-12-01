@@ -25,6 +25,7 @@ DATA_PATH = "data/processed/features.csv"
 TRAIN_END_YEAR = 2024
 VALIDATION_YEAR = 2025
 TEST_YEAR = 2026
+#Hyperparameters (adjustable for training purposes)
 EPOCHS = 300
 LEARNING_RATE = 0.01
 SEED = 42
@@ -112,10 +113,11 @@ def train_logistic_model(
     learning_rate=LEARNING_RATE,
     seed=SEED,
 ):
-    
     set_seed(seed)
+
     #Feed in the csv into a dataframe
     data = pd.read_csv(data_path)
+
     #Set training years for data and prepare test & validation years
     train = data[data["year"] <= train_end_year].copy()
     validation = data[data["year"] == validation_year].copy()
@@ -138,6 +140,7 @@ def train_logistic_model(
         validation["appeared"].to_numpy(), dtype=torch.float32
     )
     test_labels = torch.tensor(test["appeared"].to_numpy(), dtype=torch.float32)
+
     #Prepare model for training with all values from features call
     model = LogisticRegression(train_inputs.shape[1])
     positive_count = train_labels.sum().item()
@@ -146,6 +149,7 @@ def train_logistic_model(
         pos_weight=torch.tensor(negative_count / max(positive_count, 1))
     )
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+
     #Train the model and use Adam to adjust gradients
     for _ in range(epochs):
         model.train()
@@ -153,6 +157,7 @@ def train_logistic_model(
         loss = loss_function(model(train_inputs), train_labels)
         loss.backward()
         optimizer.step()
+
     #Track outputs of the training in a report
     report = {
         "model": "logistic_regression",
