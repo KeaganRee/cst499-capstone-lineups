@@ -19,6 +19,8 @@ FEATURE_COLUMNS = [
     "years_since_festival_appearance",
     "festival_previous_year_size",
 ]
+
+FESTIVALS = ["Bass Canyon", "Lost Lands"]
 #Set hyperparameters for training split and file paths to save to
 DATA_PATH = "data/processed/features.csv"
 #Train up until this specific year
@@ -53,15 +55,17 @@ def features(dataframe, means=None, standard_deviations=None):
     numeric = dataframe[FEATURE_COLUMNS].astype(float).copy()
     festival = pd.get_dummies(dataframe["festival"], dtype=float)
 
-    for festival_name in ["Bass Canyon", "Lost Lands"]:
+    for festival_name in [FESTIVALS]:
         if festival_name not in festival:
             festival[festival_name] = 0.0
-    festival = festival[["Bass Canyon", "Lost Lands"]]
+    festival = festival[FESTIVALS]
+
     #Calculate means and std for the inputs
     if means is None:
         means = numeric.mean()
     if standard_deviations is None:
         standard_deviations = numeric.std().replace(0, 1)
+
     #Standardize features
     numeric = (numeric - means) / standard_deviations
     values = np.concatenate([numeric.to_numpy(), festival.to_numpy()], axis=1)
@@ -72,16 +76,19 @@ def calculate_metrics(probabilities, labels):
     #Convert probability values into predictions
     predictions = (probabilities >= 0.5).astype(int)
     labels = labels.astype(int)
+
     #Set up 4 outcomes of the model
     true_positive = int(((predictions == 1) & (labels == 1)).sum())
     true_negative = int(((predictions == 0) & (labels == 0)).sum())
     false_positive = int(((predictions == 1) & (labels == 0)).sum())
     false_negative = int(((predictions == 0) & (labels == 1)).sum())
+
     #Calculate performance metrics
     precision = true_positive / max(true_positive + false_positive, 1) #percentage of correct predicted appearances
     recall = true_positive / max(true_positive + false_negative, 1) #percentage of actual appearances found
     f1 = 2 * precision * recall / max(precision + recall, 1e-12) #balance of percision and recall
     accuracy = (true_positive + true_negative) / max(len(labels), 1) #percentage of correct predictions
+    
     #PLace results in a dictionary
     return {
         "accuracy": round(accuracy, 4),
@@ -127,9 +134,7 @@ def train_logistic_model(
         raise ValueError("The requested train, validation, or test split is empty.")
     #Prepare testing, validation, and training inputs
     train_values, means, standard_deviations = features(train)
-    validation_values, _, _ = features(
-        validation, means, standard_deviations
-    )
+    validation_values, _, _ = features(validation, means, standard_deviations)
     test_values, _, _ = features(test, means, standard_deviations)
 
     train_inputs = torch.tensor(train_values)
