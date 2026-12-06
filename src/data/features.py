@@ -4,9 +4,11 @@ Create a new csv with metrics on past appearances and negative examples for mode
 
 import pandas as pd
 
+
 def create_historical_features(input_path, output_path):
     df = pd.read_csv(input_path)
     feature_rows = []
+
     #Pick out festivals available (will be more useful with more festivals in the database)
     festivals = df["festival"].unique()
     #Mark out the available years in the data
@@ -29,42 +31,62 @@ def create_historical_features(input_path, output_path):
                     (df["year"] == year)
                 ]["artist_alias"]
             )
+
             #List of possible artists available for negative examples
             candidate_artists = previous_artists.union(current_artists)
 
             previous_year_rows = df[
-                (df["festival"] == festival) &
-                (df["year"] == year - 1)
+                (df["festival"] == festival)
+                & (df["year"] == year - 1)
             ]
-            #Mark artists in complete data frame
-            #1 is appeared and 0 is did not appear
-            #Tally up totals for each artists' previous appearances in each category
+
+            #Use only festival years that actually have historical data
+            prior_festival_years = [
+                prior_year
+                for prior_year in years
+                if prior_year < year
+                and not df[
+                    (df["festival"] == festival)
+                    & (df["year"] == prior_year)
+                ].empty
+            ]
+
+            recent_festival_years = [
+                prior_year
+                for prior_year in prior_festival_years
+                if year - 3 <= prior_year < year
+            ]
+
             for artist in candidate_artists:
                 #How many times have they appeared
                 artist_history = previous_rows[
                     previous_rows["artist_alias"] == artist
                 ]
+
                 #How many times have they appeared at that specific festival
                 festival_history = artist_history[
                     artist_history["festival"] == festival
                 ]
+
                 #How many times they appeared at other festivals
                 other_festival_history = artist_history[
                     artist_history["festival"] != festival
                 ]
-                #Artist has never appeared
-                if len(festival_history) > 0:
-                    last_appearance_year = (
-                        festival_history["year"].max()
-                    )
 
-                    years_since_appearance = (
-                        year - last_appearance_year
-                    )
+                if not festival_history.empty:
+                    last_appearance_year = festival_history["year"].max()
+                    years_since_appearance = year - last_appearance_year
                 else:
                     years_since_appearance = -1
-        
+
+                #Added features to help distinguish artists with similar histories
+                recent_festival_history = festival_history[
+                    festival_history["year"].isin(recent_festival_years)
+                ]
+
+                #Mark whether the artist appeared in the current year
                 appeared = int(artist in current_artists)
+
                 #Add each row into the feature rows data frame
                 feature_rows.append({
                     "festival": festival,
@@ -90,6 +112,25 @@ def create_historical_features(input_path, output_path):
                         previous_year_rows
                     ),
 
+                    #New historical features
+                    "artist_appeared_last_year": int(
+                        artist in set(previous_year_rows["artist_alias"])
+                    ),
+
+                    "artist_appearances_last_3_years": len(
+                        recent_festival_history
+                    ),
+
+                    "artist_years_active": artist_history["year"].nunique(),
+
+                    "artist_recent_appearance_rate": len(
+                        recent_festival_history
+                    ) / max(len(recent_festival_years), 1),
+
+                    "artist_festival_appearance_rate": len(
+                        festival_history
+                    ) / max(len(prior_festival_years), 1),
+
                     "appeared": appeared,
                 })
 
@@ -97,13 +138,12 @@ def create_historical_features(input_path, output_path):
     features = features.sort_values(
         by=["festival", "year", "artist_alias"]
     )
-    #Save final to the processed data folder
+    #Save final features data frame to the processed data folder
     features.to_csv(output_path, index=False)
     return features
-
 
 if __name__ == "__main__":
     create_historical_features(
         "data/processed/lineups_clean.csv",
-        "data/processed/features.csv"
+        "data/processed/features.csv",
     )

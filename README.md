@@ -13,6 +13,21 @@ As an avid festival goer, I am always on the lookout to travel around the countr
 
 ## Training
 
+## Development Problems
+The model was saturating the results too much so I needed to add a learning rate decay and make the overall hyperparameters less aggressive
+originally tuned w/ 600 epochs and hidden layers of (32, 16) but it was oversaturating predictions
+
+Because there are so many identical rows, the mlp is struggling to differentiate artists from each other, leading to every artist being predicted at the same probability
+Even if the validation accuracy went up, that would be because of the number of artists overlapping every year of the festival
+
+Solution attempt: Create more features so that the number of identical rows goes down (did not work)
+
+Stop using sigmoid and just use the raw probability data
+Data is oversaturated
+
+Next solution attempt:
+
+
 ## Evaluation
 
 ## Results

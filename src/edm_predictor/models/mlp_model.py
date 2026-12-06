@@ -18,6 +18,11 @@ FEATURE_COLUMNS = [
     "artist_other_festival_prior_appearances",
     "years_since_festival_appearance",
     "festival_previous_year_size",
+    "artist_appeared_last_year",
+    "artist_appearances_last_3_years",
+    "artist_years_active",
+    "artist_recent_appearance_rate",
+    "artist_festival_appearance_rate",
 ]
 #Separate festivals for the output later
 FESTIVALS = ["Bass Canyon", "Lost Lands"]
@@ -26,10 +31,10 @@ DATA_PATH = "data/processed/features.csv"
 TRAIN_END_YEAR = 2024
 VALIDATION_YEAR = 2025
 TEST_YEAR = 2026
-EPOCHS = 300
-LEARNING_RATE = 0.001
+EPOCHS = 100
+LEARNING_RATE = 0.0005
 #Added layer parameters for performance expermentation
-HIDDEN_LAYERS = (32, 16)
+HIDDEN_LAYERS = (16, 8)
 SEED = 42
 MODEL_OUTPUT = "models/mlp_lineup_model.pt"
 METRICS_OUTPUT = "models/mlp_lineup_metrics.json"
@@ -81,9 +86,16 @@ def features(dataframe, means=None, standard_deviations=None):
     #Calculate mean and std for the inputs
     if means is None:
         means = numeric.mean()
+    else:
+        means = pd.Series(means).reindex(FEATURE_COLUMNS)
+
     if standard_deviations is None:
         standard_deviations = numeric.std().replace(0, 1)
-    standard_deviations = standard_deviations.fillna(1).replace(0, 1)
+    else:
+        standard_deviations = pd.Series(standard_deviations).reindex(FEATURE_COLUMNS)
+
+    standard_deviations = (standard_deviations.fillna(1).replace(0, 1))
+
 
     #Standardize features
     numeric = (numeric - means) / standard_deviations
@@ -134,7 +146,7 @@ def _probabilities(model, values):
     with torch.no_grad():
         return torch.sigmoid(model(inputs)).cpu().numpy()
 
-
+#Returns top artists for one festival as a dataframe
 def predict_top_artists(
     model,
     dataframe,
@@ -143,22 +155,39 @@ def predict_top_artists(
     festival,
     top_n=20,
 ):
-    """Return the top artists for one festival as a dataframe.
 
-    The returned dataframe is directly usable by the Flask application.  It
-    contains the artist name, predicted appearance probability, and original
-    row data for any additional display fields.
-    """
-    if "artist" not in dataframe.columns:
-        raise ValueError("The dataframe must contain an 'artist' column.")
+    if "artist" in dataframe.columns:
+        artist_column = "artist"
+    elif "artist_alias" in dataframe.columns:
+        artist_column = "artist_alias"
+    else:
+        raise ValueError(
+            "The dataframe must contain either an 'artist' or 'artist_alias' column."
+        )
+
     festival_data = dataframe[dataframe["festival"] == festival].copy()
-    if festival_data.empty:
-        return pd.DataFrame(columns=["artist", "predicted_probability"])
 
-    values, _, _ = features(festival_data, means, standard_deviations)
-    festival_data["predicted_probability"] = _probabilities(model, values)
+    if festival_data.empty:
+        return pd.DataFrame(
+            columns=["artist", "predicted_probability"]
+        )
+
+    values, _, _ = features(festival_data,means,standard_deviations)
+
+    festival_data["artist"] = festival_data[artist_column]
+    inputs = torch.tensor(values, dtype=torch.float32)
+
+    model.eval()
+    with torch.no_grad():
+        prediction_scores = model(inputs).cpu().numpy()
+
+    festival_data["prediction_score"] = prediction_scores
+    #use raw prediction score rather than using sigmoid to differentiate the data more
+    festival_data["predicted_probability"] = 1 / (1 + np.exp(-prediction_scores))
+
     result = festival_data.sort_values(
-        "predicted_probability", ascending=False
+        "prediction_score",
+        ascending=False,
     ).head(top_n)
     return result.reset_index(drop=True)
 
@@ -170,7 +199,7 @@ def predict_lineups(
     prediction_year=TEST_YEAR,
     top_n=20,
 ):
-    """Return separate top-artist dataframes for both target festivals."""
+    #Return data frames for each festival from predictions
     data = pd.read_csv(data_path)
     prediction_data = data[data["year"] == prediction_year].copy()
     if prediction_data.empty:
@@ -227,10 +256,9 @@ def train_mlp_model(
     model = LineupMLP(train_inputs.shape[1], hidden_layers=hidden_layers)
     positive_count = train_labels.sum().item()
     negative_count = len(train_labels) - positive_count
-    loss_function = nn.BCEWithLogitsLoss(
-        pos_weight=torch.tensor(negative_count / max(positive_count, 1))
-    )
-    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+    #Changed loss function 
+    loss_function = nn.BCEWithLogitsLoss()
+    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=0.0001)
     history = []
 
     #Model training loop
@@ -241,7 +269,7 @@ def train_mlp_model(
         loss.backward()
         optimizer.step()
         history.append(float(loss.item()))
-
+    #Save preprocessing data
     preprocessing = {
         "numeric_means": means.to_dict(),
         "numeric_standard_deviations": standard_deviations.to_dict(),
@@ -272,8 +300,8 @@ def train_mlp_model(
     }
     return model, report, preprocessing
 
+#Save model weights and preprocessing data for later
 def save_model(model, report, path=MODEL_OUTPUT):
-    """Save model weights and preprocessing values for later Flask use."""
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(
@@ -288,14 +316,10 @@ def save_model(model, report, path=MODEL_OUTPUT):
         output_path,
     )
 
-
+#Load model for usage in front end
 def load_model(path=MODEL_OUTPUT):
-    """Load a saved model and its preprocessing values for application use."""
     checkpoint = torch.load(path, map_location="cpu")
-    model = LineupMLP(
-        checkpoint["input_size"],
-        hidden_layers=tuple(checkpoint["hidden_layers"]),
-    )
+    model = LineupMLP(checkpoint["input_size"],hidden_layers=tuple(checkpoint["hidden_layers"]),)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
     preprocessing = {
