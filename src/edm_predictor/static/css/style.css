@@ -1,0 +1,56 @@
+:root {
+    --background: #0f172a;
+    --surface: #1e293b;
+    --surface-light: #334155;
+    --text: #f8fafc;
+    --muted-text: #cbd5e1;
+    --accent: #c084fc;
+    --accent-dark: #7e22ce;
+}
+
+body {
+    background: linear-gradient(135deg, var(--background), #312e81);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.navbar {
+    background-color: rgba(15, 23, 42, 0.9);
+}
+
+.hero {
+    padding: 6rem 0 4rem;
+}
+
+.hero h1 {
+    font-weight: 700;
+}
+
+.hero p,
+.festival-card p {
+    color: var(--muted-text);
+}
+
+.festival-card {
+    background-color: rgba(30, 41, 59, 0.92);
+    border: 1px solid var(--surface-light);
+    border-radius: 1rem;
+    height: 100%;
+    padding: 2rem;
+}
+
+.festival-card .btn {
+    background-color: var(--accent);
+    border: none;
+    color: #1e1b4b;
+    font-weight: 600;
+}
+
+.festival-card .btn:hover {
+    background-color: #d8b4fe;
+}
+
+.badge-project {
+    background-color: var(--accent-dark);
+    color: var(--text);
+}
