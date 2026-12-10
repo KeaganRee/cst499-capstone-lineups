@@ -26,6 +26,8 @@ FEATURE_COLUMNS = [
 ]
 #Separate festivals for the output later
 FESTIVALS = ["Bass Canyon", "Lost Lands"]
+#Column containing the artist identity used for one-hot encoding
+ARTIST_COLUMNS = ["artist_alias"]
 #Same hyperparameters as baseline
 DATA_PATH = "data/processed/features.csv"
 TRAIN_END_YEAR = 2024
@@ -67,10 +69,15 @@ def set_seed(seed=SEED):
     torch.manual_seed(seed)
 
 
-def features(dataframe, means=None, standard_deviations=None):
+def features(
+    dataframe,
+    means=None,
+    standard_deviations=None,
+    artist_names=None,
+):
     #Check for missing columns
     missing_columns = [
-        column for column in FEATURE_COLUMNS + ["festival"]
+        column for column in FEATURE_COLUMNS + ["festival"] + ARTIST_COLUMNS
         if column not in dataframe.columns
     ]
     if missing_columns:
@@ -82,6 +89,19 @@ def features(dataframe, means=None, standard_deviations=None):
         if festival_name not in festival.columns:
             festival[festival_name] = 0.0
     festival = festival[FESTIVALS]
+
+    #Create one column for each artist known during training.  Reindexing
+    #ensures validation, test, and prediction data use the same columns.
+    if artist_names is None:
+        artist_names = sorted(dataframe["artist_alias"].astype(str).unique())
+    else:
+        artist_names = list(artist_names)
+
+    artists = pd.get_dummies(
+        dataframe["artist_alias"].astype(str),
+        dtype=float,
+    )
+    artists = artists.reindex(columns=artist_names, fill_value=0.0)
 
     #Calculate mean and std for the inputs
     if means is None:
@@ -99,8 +119,11 @@ def features(dataframe, means=None, standard_deviations=None):
 
     #Standardize features
     numeric = (numeric - means) / standard_deviations
-    values = np.concatenate([numeric.to_numpy(), festival.to_numpy()], axis=1)
-    return values.astype(np.float32), means, standard_deviations
+    values = np.concatenate(
+        [numeric.to_numpy(), festival.to_numpy(), artists.to_numpy()],
+        axis=1,
+    )
+    return values.astype(np.float32), means, standard_deviations, artist_names
 
 def calculate_metrics(probabilities, labels):
     #Convert probability values into predictions
@@ -113,7 +136,7 @@ def calculate_metrics(probabilities, labels):
     false_positive = int(((predictions == 1) & (labels == 0)).sum())
     false_negative = int(((predictions == 0) & (labels == 1)).sum())
 
-    #Calculate performance metrics
+     #Calculate performance metrics
     precision = true_positive / max(true_positive + false_positive, 1) #percentage of correct predicted appearances
     recall = true_positive / max(true_positive + false_negative, 1) #percentage of actual appearances found
     f1 = 2 * precision * recall / max(precision + recall, 1e-12) #balance of percision and recall
@@ -152,6 +175,7 @@ def predict_top_artists(
     dataframe,
     means,
     standard_deviations,
+    artist_names,
     festival,
     top_n=20,
 ):
@@ -172,7 +196,12 @@ def predict_top_artists(
             columns=["artist", "predicted_probability"]
         )
 
-    values, _, _ = features(festival_data,means,standard_deviations)
+    values, _, _, _ = features(
+        festival_data,
+        means,
+        standard_deviations,
+        artist_names,
+    )
 
     festival_data["artist"] = festival_data[artist_column]
     inputs = torch.tensor(values, dtype=torch.float32)
@@ -199,6 +228,7 @@ def predict_lineups(
     prediction_year=TEST_YEAR,
     top_n=20,
 ):
+
     #Return data frames for each festival from predictions
     data = pd.read_csv(data_path)
     prediction_data = data[data["year"] == prediction_year].copy()
@@ -211,6 +241,7 @@ def predict_lineups(
             prediction_data,
             preprocessing["numeric_means"],
             preprocessing["numeric_standard_deviations"],
+            preprocessing["artist_names"],
             festival,
             top_n,
         )
@@ -241,9 +272,19 @@ def train_mlp_model(
         raise ValueError("The requested train, validation, or test split is empty.")
 
     #Prepare testing, validation, and training inputs
-    train_values, means, standard_deviations = features(train)
-    validation_values, _, _ = features(validation, means, standard_deviations)
-    test_values, _, _ = features(test, means, standard_deviations)
+    train_values, means, standard_deviations, artist_names = features(train)
+    validation_values, _, _, _ = features(
+        validation,
+        means,
+        standard_deviations,
+        artist_names,
+    )
+    test_values, _, _, _ = features(
+        test,
+        means,
+        standard_deviations,
+        artist_names,
+    )
 
     train_inputs = torch.tensor(train_values)
     validation_inputs = torch.tensor(validation_values)
@@ -260,6 +301,7 @@ def train_mlp_model(
     loss_function = nn.BCEWithLogitsLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=0.0001)
     history = []
+    validation_history = []
 
     #Model training loop
     for epoch in range(epochs):
@@ -269,10 +311,20 @@ def train_mlp_model(
         loss.backward()
         optimizer.step()
         history.append(float(loss.item()))
+
+        #Track validation loss after each training epoch without updating weights
+        model.eval()
+        with torch.no_grad():
+            validation_loss = loss_function(
+                model(validation_inputs),
+                validation_labels,
+            )
+        validation_history.append(float(validation_loss.item()))
     #Save preprocessing data
     preprocessing = {
         "numeric_means": means.to_dict(),
         "numeric_standard_deviations": standard_deviations.to_dict(),
+        "artist_names": artist_names,
     }
 
     #Track outputs of the training in a report
@@ -295,7 +347,9 @@ def train_mlp_model(
             "test": evaluate(model, test_inputs, test_labels),
         },
         "final_training_loss": round(history[-1], 6),
+        "input_size": train_inputs.shape[1],
         "loss_history": history,
+        "validation_loss_history": validation_history,
         **preprocessing,
     }
     return model, report, preprocessing
@@ -307,8 +361,9 @@ def save_model(model, report, path=MODEL_OUTPUT):
     torch.save(
         {
             "model_state_dict": model.state_dict(),
-            "input_size": len(FEATURE_COLUMNS) + len(FESTIVALS),
+            "input_size": report["input_size"],
             "feature_columns": FEATURE_COLUMNS,
+            "artist_names": report["artist_names"],
             "hidden_layers": report["hidden_layers"],
             "numeric_means": report["numeric_means"],
             "numeric_standard_deviations": report["numeric_standard_deviations"],
@@ -327,9 +382,9 @@ def load_model(path=MODEL_OUTPUT):
         "numeric_standard_deviations": checkpoint[
             "numeric_standard_deviations"
         ],
+        "artist_names": checkpoint["artist_names"],
     }
     return model, preprocessing
-
 
 def main():
     model, report, _ = train_mlp_model()
@@ -342,3 +397,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+    
