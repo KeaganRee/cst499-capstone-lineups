@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build your Interactive Poster</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+      :root {
+        --paper: rgba(30, 41, 59, 0.96);
+        --ink: var(--text);
+        --muted: var(--muted-text);
+        --rule: var(--surface-light);
+        --route: var(--accent);
+        --route-soft: rgba(192, 132, 252, 0.16);
+        --detour: #fbbf24;
+        --detour-soft: rgba(251, 191, 36, 0.16);
+        --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+        --serif: "Source Serif 4", Georgia, serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        overflow: hidden;
+        font-family: var(--sans);
+        line-height: 1.45;
+      }
+
+      .screen {
+        width: min(1180px, 100%);
+        height: auto;
+        aspect-ratio: 16 / 9;
+        margin: 0 auto;
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        border-radius: 16px;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        box-shadow: 0 1.5rem 3rem rgba(2, 6, 23, 0.45);
+      }
+
+      .title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 1.2% 3%;
+        background: rgba(15, 23, 42, 0.92);
+        border-bottom: 1px solid var(--rule);
+        font-family: var(--sans);
+      }
+
+      .inst,
+      .person {
+        min-width: 0;
+      }
+
+      .inst p {
+        margin: 0;
+        line-height: 1.25;
+      }
+
+      .inst .school {
+        color: var(--ink);
+        font-weight: 700;
+        font-size: clamp(14px, 1.4vw, 17px);
+      }
+
+      .inst .degree {
+        color: var(--muted);
+        font-size: clamp(13px, 1.25vw, 16px);
+      }
+
+      .person {
+        text-align: right;
+      }
+
+      .slot {
+        display: block;
+        min-width: 13em;
+        padding: 1px 0 2px;
+        border-bottom: 1.5px dashed #94a3b8;
+        color: var(--muted);
+      }
+
+      .slot.name {
+        color: var(--ink);
+        font-weight: 700;
+        font-size: clamp(15px, 1.55vw, 19px);
+      }
+
+      .slot.conc {
+        margin-top: 4px;
+        font-size: clamp(13px, 1.25vw, 16px);
+      }
+
+      .claim {
+        padding: 2.4% 3% 2%;
+        background: linear-gradient(135deg, #7e22ce, #c084fc);
+        color: #fff;
+      }
+
+      .claim p {
+        margin: 0;
+      }
+
+      .claim .big {
+        max-width: 56ch;
+        font-weight: 750;
+        font-size: clamp(24px, 2.65vw, 36px);
+        line-height: 1.12;
+      }
+
+      .claim .who {
+        margin-top: 8px;
+        opacity: 0.85;
+        font-size: clamp(13px, 1.25vw, 16px);
+      }
+
+      .cards {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.4%;
+        min-height: 0;
+        padding: 3% 3% 5%;
+        align-content: center;
+      }
+
+      .cards::before {
+        content: "";
+        position: absolute;
+        left: 3%;
+        right: 3%;
+        top: 50%;
+        border-top: 4px solid var(--route);
+        opacity: 0.25;
+      }
+
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+        padding: 5% 5.5% 5.5%;
+        border: 2px solid var(--rule);
+        border-radius: 12px;
+        background: rgba(30, 41, 59, 0.98);
+        color: var(--ink);
+        box-shadow: 0 0.5rem 1.25rem rgba(2, 6, 23, 0.22);
+        text-align: left;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .card:hover,
+      .card.work {
+        border-color: var(--route);
+      }
+
+      .card.obstacle {
+        border-color: var(--detour);
+        border-style: dashed;
+      }
+
+      .card .step {
+        color: var(--route);
+        font-weight: 600;
+        font-size: clamp(14px, 1.25vw, 17px);
+      }
+
+      .card.obstacle .step {
+        color: #fcd34d;
+      }
+
+      .card .line {
+        margin: 0;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: clamp(17px, 1.55vw, 21px);
+        line-height: 1.2;
+      }
+
+      .card .sub {
+        margin: 0;
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: clamp(15px, 1.25vw, 17px);
+        line-height: 1.38;
+      }
+
+      .card .sub b {
+        color: var(--muted);
+        font-family: var(--sans);
+        font-weight: 600;
+      }
+
+      .card .open {
+        margin-top: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        font-size: clamp(13px, 1.05vw, 15px);
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .card .open:hover {
+        color: var(--route);
+      }
+
+      .now {
+        display: none !important;
+      }
+
+      dialog.panel {
+        position: fixed;
+        inset: 0;
+        width: min(900px, 95vw);
+        height: 85vh;
+        max-width: 95vw;
+        margin: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      dialog.panel[open] {
+        display: block;
+      }
+
+      dialog::backdrop {
+        background: rgba(2, 6, 23, 0.7);
+      }
+
+      .sheet {
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        padding: 3.4% 4% 4%;
+        background: #1e293b;
+        color: var(--ink);
+        box-shadow: 0 1rem 3rem rgba(2, 6, 23, 0.45);
+      }
+
+      .sheet h2 {
+        margin: 0 0 14px;
+        padding-right: 40px;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: clamp(20px, 2vw, 26px);
+        line-height: 1.2;
+      }
+
+      .sheet h3,
+      .sheet p {
+        color: var(--ink);
+      }
+
+      .close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        padding: 6px 10px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        background: #0f172a;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .close:hover {
+        background: #334155;
+      }
+
+      .ev {
+        padding: 14px 16px;
+        border-radius: 6px;
+        background: var(--route-soft);
+        font-family: var(--sans);
+        font-size: 16px;
+      }
+
+      .ev.d {
+        background: var(--detour-soft);
+      }
+
+      .evidence-link {
+        width: 100%;
+        padding: 0.375rem 0.75rem;
+        border: 1px solid var(--rule);
+        border-radius: 0.375rem;
+        background: #0f172a;
+        color: var(--ink);
+        font: inherit;
+      }
+
+      .facts {
+        display: grid;
+        gap: 12px;
+        margin: 16px 0 0;
+      }
+
+      .facts dt,
+      .cap {
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 14px;
+      }
+
+      .facts dd {
+        margin: 2px 0 0;
+        color: var(--ink);
+        font-size: 17px;
+      }
+
+      .turns {
+        display: grid;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      .turns div {
+        padding: 8px 11px;
+        border-radius: 6px;
+        font-size: 16px;
+      }
+
+      .turns .got {
+        background: rgba(15, 23, 42, 0.82);
+        color: var(--muted);
+      }
+
+      .turns .me {
+        background: var(--route-soft);
+        color: var(--ink);
+      }
+
+      .turns span {
+        display: block;
+        color: var(--muted);
+        font-family: var(--sans);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      [contenteditable] {
+        overflow-wrap: anywhere;
+      }
+
+      [contenteditable]:focus,
+      .evidence-link:focus,
+      .close:focus-visible,
+      .card:focus-visible {
+        outline: 3px solid var(--route);
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 760px) {
+        html,
+        body {
+          height: auto;
+          min-height: 100%;
+          overflow: auto;
+        }
+
+        .screen {
+          width: 100%;
+          height: auto;
+          aspect-ratio: auto;
+          min-height: 100vh;
+          border-radius: 0;
+          border-right: 0;
+          border-left: 0;
+        }
+
+        .title {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .person {
+          width: 100%;
+          text-align: left;
+        }
+
+        .slot {
+          min-width: 0;
+        }
+
+        .cards {
+          grid-template-columns: 1fr;
+          gap: 12px;
+          padding: 6% 5%;
+        }
+
+        .cards::before {
+          display: none;
+        }
+
+        .card {
+          padding: 6%;
+        }
+
+        dialog.panel {
+          width: 100%;
+          height: 100%;
+          max-width: 100%;
+        }
+      }
+
+      @media print {
+        body {
+          overflow: visible;
+          background: #fff;
+        }
+
+        .screen {
+          width: 100%;
+          max-width: none;
+          border: 0;
+          box-shadow: none;
+        }
+      }
+  </style>
+</head>
+<body>
+  <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm poster-home-link">Back to Demo</a>
+    <main class="screen" id="screen">
+      <header class="title">
+        <div class="inst">
+          <div>
+            <p class="school">CST499 · Capstone</p>
+            <p class="degree">Interactive Poster</p>
+          </div>
+        </div>
+        <div class="person">
+          <span class="slot name" contenteditable="plaintext-only" aria-label="Student name">Kyan Lee</span><span class="slot conc" contenteditable="plaintext-only" aria-label="Concentration">Data Science</span>
+        </div>
+      </header>
+      <section class="claim">
+        <p class="big" contenteditable="plaintext-only" aria-label="My claim">I can create and evaluate a machine 
+learning model including data collection, 
+model refinement, and presentation of results.<br></p>
+        <p class="who" contenteditable="plaintext-only" aria-label="My project">Capstone: Wub and Bass - Lineup Predictor</p>
+      </section>
+      <section class="cards" aria-label="My poster cards">
+        <div class="card work">
+          <span class="step">The work</span>
+          <p class="line" contenteditable="plaintext-only" aria-label="The work title">A machine learning model that predicts EDM music festival lineups</p>
+          <p class="sub">
+            <b>Why it matters:</b>
+            <span contenteditable="plaintext-only" aria-label="The work summary">As the prices of music festivals, airfares, and hotel stays rise, it is becoming even more essential to think ahead and get the jump on festival planning.</span>
+          </p>
+          <button type="button" data-open="work" class="open">
+            Open the work card
+          </button>
+        </div>
+        <div class="card decision">
+          <span class="step">Decision</span>
+          <p class="line" contenteditable="plaintext-only" aria-label="Decision title">Using a simple model architecture to avoid over-complicating the predictor.</p>
+          <p class="sub">
+            <b>Because:</b>
+            <span contenteditable="plaintext-only" aria-label="Decision summary">Large and complex neural networks can be very capable, but with the size of the dataset, choosing a more straight-forward approach to the model would be much better.</span>
+          </p>
+          <button type="button" data-open="decision" class="open">
+            Open the decision card
+          </button>
+        </div>
+        <div class="card obstacle">
+          <span class="step">Obstacle or open question</span>
+          <p class="line" contenteditable="plaintext-only" aria-label="Obstacle or open question title">Figuring out what factors would best improve the predictions of the model.</p>
+          <p class="sub">
+            <b>What I did or will try:</b>
+            <span contenteditable="plaintext-only" aria-label="Obstacle or open question summary">The data inherently limited as there are many aspects of the industry that are not publicly accessible. This required some creativity for fine-tuning the training.</span>
+          </p>
+          <button type="button" data-open="obstacle" class="open">
+            Open the obstacle or open question card
+          </button>
+        </div>
+      </section>
+      <p class="now" contenteditable="plaintext-only" aria-label="Current status"></p>
+    </main>
+    <dialog class="panel" id="work" aria-labelledby="work-heading">
+      <div class="sheet">
+        <button type="button" class="close">Close</button>
+        <h2 id="work-heading">The work</h2>
+        <div class="ev">
+          <h3>Evidence</h3>
+          <p contenteditable="plaintext-only" aria-label="The work evidence">This project is an ML model that predicts the lineups of future music festivals. For this specific application, it is focused solely on two electronic dance music festivals, Lost Lands and Bass Canyon. The model takes in all previous lineups of each festival over the course of their lifespans and uses artist frequency and recency to base its predictions. All of the historical lineup data was hand-collected and added up to about 2000 rows of useable data for the model. The model uses a handful of historical features in the data to predict the probability of the top 20 possible artists to perform at the 2027 show.<br></p>
+          <label>Evidence link
+            <input class="evidence-link" type="url" placeholder="https://…" aria-label="The work evidence link" value="[Simple web app]"></label>
+          <p>
+            <a class="evidence-target" target="_blank" rel="noopener" hidden="">Open evidence</a>
+          </p>
+        </div>
+        <h3>What I’m still not sure about</h3>
+        <p contenteditable="plaintext-only" aria-label="The work interpretation">For the future of this project, I want to do two things. The first is to implement more festivals than just the two that I focused on for this, and the second is to implement a planning system that allows users to pick out their favorite artists and make schedules for future festivals and recommendations for what festivals they should attend. I want the application to be a hub where festival enjoyers can go to find new festivals, plan their events, learn more about their favorite artists, and have more confidence in committing to big trips.</p>
+        <h3>How I worked with AI</h3>
+        <p contenteditable="plaintext-only" aria-label="AI process">AI was used as a tool to check and refine syntax and logic errors. There was no generative AI usage in any of the documentation, reports, or any writing that is not code-related. AI also helped to create timelines for the project, work through design problems, and debug code sections. Although it is not preferred, using AI for this project was very helpful in supplementing busy work so that more focus can be put on data collection and system design. </p>
+      </div>
+    </dialog>
+    <dialog class="panel" id="decision" aria-labelledby="decision-heading">
+      <div class="sheet">
+        <button type="button" class="close">Close</button>
+        <h2 id="decision-heading">Decision</h2>
+        <div class="ev">
+          <h3>Evidence</h3>
+          <p contenteditable="plaintext-only" aria-label="Decision evidence">It would be easy to over-complicate this project by trying to use a more sophisticated neural network architecture, but this project taught me that it is not always to use the most impressive looking tool for every job. Trying to implement a deep learning model into a project with a smaller data set ended up making the design process much harder than it should have been. I found that I got better results using a simpler, 2-3 layer logistic regression model performed sufficiently without eating up too many resources. This turned out to be the best decision for this project as it allowed me to better communicate what the model does and make it more accessible for a wider audience to understand.</p>
+          <label>Evidence link
+            <input class="evidence-link" type="url" placeholder="https://…" aria-label="Decision evidence link" value="[Jupyter Notebook comparing simple vs. advanced approach]"></label>
+          <p>
+            <a class="evidence-target" target="_blank" rel="noopener" hidden="">Open evidence</a>
+          </p>
+        </div>
+        <h3>What it cost me</h3>
+        <p contenteditable="plaintext-only" aria-label="Trade-off">I spent about 2.5 weeks trying to implement a recursive neural network with a large number of hidden layers. but I realized that there were many diminishing returns on trying to make it work. The more complex network performed just as well as a simpler network. I wasn't able to spend as much time making the front end of the project because I wasted a good amount of time trying to fit a tool that was too advanced for the problem that I had.</p>
+      </div>
+    </dialog>
+    <dialog class="panel" id="obstacle" aria-labelledby="obstacle-heading">
+      <div class="sheet">
+        <button type="button" class="close">Close</button>
+        <h2 id="obstacle-heading">Obstacle or open question</h2>
+        <div class="ev">
+          <h3>Evidence</h3>
+          <p contenteditable="plaintext-only" aria-label="Obstacle or open question evidence">When I first started formulating the data set for this project, I was struggling to figure out what pieces of information were necessary to feed into the model. I dedicated the first few weeks of the project to collecting data (which I had to do manually), and during this process, it was apparent that there were many aspects of the industry that were not publicly accessible. This made for a big problem when trying to find data to train the model on. My workaround for this issue was simply creating new data from what I already had. The dataset already had every artists' previous appearances and the years that they performed, so I used those statistics to train the model. Factors like how often the artist appeared, how long it has been since their last appearance, and which specific festival they performed at all turned out to be useful information that led to fairly accurate predictions.</p>
+          <label>Evidence link
+            <input class="evidence-link" type="url" placeholder="https://…" aria-label="Obstacle or open question evidence link" value="[Jupyter Notebook showing accuracy of predictions with the specific features chosen]"></label>
+          <p>
+            <a class="evidence-target" target="_blank" rel="noopener" hidden="">Open evidence</a>
+          </p>
+        </div>
+        <h3>What it cost me</h3>
+        <p contenteditable="plaintext-only" aria-label="Trade-off">I collected all of the data I needed, but ended up dropping many columns in the data set because they were not important to the predictions. Data collection took a few weeks (working about an hour a day) because there was no reliable database online for all of the previous lineup information. This costed a lot of time. However, after dropping the unnecessary information made picking features for the model much more straightforward.</p>
+      </div>
+    </dialog>
+    <script>
+      (function () {
+        var status = document.getElementById("status") || { textContent: "" },
+          dirty = false;
+        document.querySelectorAll("[contenteditable]").forEach(function (el) {
+          if (el.querySelector("br")) {
+            el.innerHTML = el.innerHTML
+              .replace(/^\s+|\s+$/g, "")
+              .replace(/\s+/g, " ");
+          } else {
+            el.textContent = el.textContent.replace(/\s+/g, " ").trim();
+          }
+        });
+        document.querySelectorAll("[contenteditable]").forEach(function (el) {
+          el.contentEditable = "plaintext-only";
+        });
+        document.querySelectorAll(".evidence-link").forEach(function (el) {
+          el.readOnly = false;
+        });
+        document.querySelectorAll("[data-open]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            document.getElementById(b.dataset.open).showModal();
+          });
+        });
+        document.querySelectorAll("dialog .close").forEach(function (b) {
+          b.addEventListener("click", function () {
+            b.closest("dialog").close();
+          });
+        });
+        function updateLink(input) {
+          var a = input.closest(".ev").querySelector(".evidence-target");
+          try {
+            var u = new URL(input.value);
+            if (!/^https?:$/.test(u.protocol)) throw Error();
+            a.href = u.href;
+            a.hidden = false;
+          } catch (_) {
+            a.removeAttribute("href");
+            a.hidden = true;
+          }
+        }
+        document.querySelectorAll(".evidence-link").forEach(function (i) {
+          updateLink(i);
+          i.addEventListener("input", function () {
+            updateLink(i);
+          });
+        });
+        document.addEventListener("input", function () {
+          dirty = true;
+          status.textContent = "Changes stay in this tab until you download.";
+        });
+        var present = document.getElementById("present");
+        if (present)
+          present.addEventListener("click", function () {
+            var preview = this.textContent === "Preview presentation";
+            document
+              .querySelectorAll("[contenteditable]")
+              .forEach(function (el) {
+                el.contentEditable = preview ? "false" : "plaintext-only";
+              });
+            document.querySelectorAll(".evidence-link").forEach(function (el) {
+              el.readOnly = preview;
+            });
+            this.textContent = preview
+              ? "Continue editing"
+              : "Preview presentation";
+          });
+        var download = document.getElementById("download");
+        if (download)
+          download.addEventListener("click", function () {
+            var copy = document.documentElement.cloneNode(true);
+            copy.querySelectorAll("dialog").forEach(function (d) {
+              d.removeAttribute("open");
+            });
+            copy.querySelectorAll(".evidence-link").forEach(function (el, i) {
+              el.setAttribute(
+                "value",
+                document.querySelectorAll(".evidence-link")[i].value,
+              );
+              el.removeAttribute("readonly");
+            });
+            copy.querySelectorAll("[contenteditable]").forEach(function (el) {
+              el.setAttribute("contenteditable", "plaintext-only");
+            });
+            copy.querySelector("#present").textContent = "Preview presentation";
+            copy.querySelector("#status").textContent =
+              "Opened downloaded copy. Download again after editing.";
+            var url = URL.createObjectURL(
+                new Blob(["<!doctype html>\n" + copy.outerHTML], {
+                  type: "text/html",
+                }),
+              ),
+              a = document.createElement("a");
+            a.href = url;
+            a.download = "my-interactive-poster.html";
+            a.click();
+            setTimeout(function () {
+              URL.revokeObjectURL(url);
+            }, 1000);
+            dirty = false;
+            status.textContent =
+              "Download requested. Keep the downloaded file to continue editing.";
+          });
+        window.addEventListener("beforeunload", function (e) {
+          if (dirty) {
+            e.preventDefault();
+            e.returnValue = "";
+          }
+        });
+      })();
+    </script>
+</body>
+</html>

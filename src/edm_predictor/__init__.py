@@ -14,6 +14,10 @@ def create_app():
         festivals = ["Lost Lands", "Bass Canyon"]
         return render_template("index.html", festivals=festivals)
 
+    @app.route("/poster")
+    def poster():
+        return render_template("poster.html")
+
     @app.route("/predictions/<festival>")
     def festival_predictions(festival):
         festival_names = {
@@ -43,6 +47,8 @@ def create_app():
         )
 
     return app
+
+
 
 
 app = create_app()
