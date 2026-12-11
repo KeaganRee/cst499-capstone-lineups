@@ -1,4 +1,6 @@
-#TODO: comment and analyze
+"""This file will be called from init to output the predictions of the model.
+
+This will make it easier for the flask application to get all of its information from one place rather than having to run the model every time there is a query. This will make data prone to becoming stale, but that is a problem for the future."""
 
 from pathlib import Path
 
@@ -13,8 +15,7 @@ DEFAULT_TOP_N = 20
 
 
 class PredictionService:
-    """Load the trained model and provide festival lineup predictions."""
-
+    #Load pre-trained model to get the predictions
     def __init__(
         self,
         model_path=DEFAULT_MODEL_PATH,
@@ -28,7 +29,7 @@ class PredictionService:
         self.preprocessing = None
 
     def load(self):
-        """Load the saved model once and return the service."""
+        #return loaded model
         if not self.model_path.exists():
             raise FileNotFoundError(
                 f"Saved model not found at {self.model_path}. "
@@ -38,16 +39,13 @@ class PredictionService:
         self.model, self.preprocessing = load_model(self.model_path)
         return self
 
+    
     def _ensure_loaded(self):
         if self.model is None or self.preprocessing is None:
             self.load()
-
+    
     def get_predictions(self, festival=None, top_n=DEFAULT_TOP_N):
-        """Return predictions for one festival or all festivals.
-
-        The returned value is made up of ordinary dictionaries so it can be
-        passed directly to a Flask template or converted to JSON.
-        """
+        #Returns predictions as a python dictionary so that it can easily be iterated over in the flask app
         self._ensure_loaded()
 
         predictions = predict_lineups(
@@ -81,7 +79,6 @@ def get_predictions(
     data_path=DEFAULT_DATA_PATH,
     prediction_year=DEFAULT_PREDICTION_YEAR,
 ):
-    """Convenience function for one-time prediction requests."""
     service = PredictionService(
         model_path=model_path,
         data_path=data_path,

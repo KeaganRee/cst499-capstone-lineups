@@ -1,26 +1,21 @@
-"""Flask application for the Wub and Bass lineup predictor."""
+"""Simple Flask application to display predictions"""
 
 from flask import Flask, render_template
-
 from src.edm_predictor.prediction_service import PredictionService
 
-
+#Run prediction service file to get prediction dictionary
 prediction_service = PredictionService()
 
-
 def create_app():
-    """Create and configure the Flask application."""
     app = Flask(__name__)
 
     @app.route("/")
     def home():
-        """Display the application home page."""
         festivals = ["Lost Lands", "Bass Canyon"]
         return render_template("index.html", festivals=festivals)
 
     @app.route("/predictions/<festival>")
     def festival_predictions(festival):
-        """Display the model's predictions for one festival."""
         festival_names = {
             "lost-lands": "Lost Lands",
             "bass-canyon": "Bass Canyon",
