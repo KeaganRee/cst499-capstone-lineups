@@ -9,7 +9,14 @@
 }
 
 body {
-    background: linear-gradient(135deg, var(--background), #312e81);
+    background-image:
+        linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.85)),
+        url("../images/background.webp");
+
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     color: var(--text);
     min-height: 100vh;
 }
@@ -48,9 +55,18 @@ body {
 
 .festival-card .btn:hover {
     background-color: #d8b4fe;
+    
 }
 
 .badge-project {
     background-color: var(--accent-dark);
     color: var(--text);
+}
+
+.festival-logo {
+    display: block;
+    height: 140px;
+    width: 100%;
+    object-fit: contain;
+    margin-bottom: 1.5rem;
 }

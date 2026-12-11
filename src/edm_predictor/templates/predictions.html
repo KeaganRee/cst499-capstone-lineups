@@ -11,15 +11,20 @@
     <nav class="navbar navbar-dark">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('home') }}">Wub &amp; Bass</a>
-            <span class="badge badge-project">ML Lineup Predictor</span>
+            <span class="badge badge-project">CST 499 Capstone Demo</span>
         </div>
     </nav>
 
     <main class="container py-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
+                {% set festival_images = {"Lost Lands": "images/lost-lands.webp", "Bass Canyon": "images/bass-canyon.webp"} %}
+                <img
+                    src="{{ url_for('static', filename=festival_images[festival]) }}"
+                    alt="{{ festival }} logo"
+                    class="festival-logo"
+                >
                 <p class="text-uppercase text-secondary mb-1">Predicted lineup</p>
-                <h1>{{ festival }}</h1>
             </div>
             <a class="btn btn-outline-light" href="{{ url_for('home') }}">Back home</a>
         </div>

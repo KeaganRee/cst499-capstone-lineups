@@ -11,30 +11,35 @@
     <nav class="navbar navbar-dark">
         <div class="container">
             <span class="navbar-brand mb-0 h1">Wub &amp; Bass</span>
-            <span class="badge badge-project">ML Lineup Predictor</span>
+            <span class="badge badge-project">CST 499 Capstone Demo</span>
         </div>
     </nav>
 
     <main class="container">
         <section class="hero text-center">
-            <h1>Predict the next festival lineup.</h1>
-            <p class="lead mx-auto" style="max-width: 680px;">
-                Explore machine-learning predictions for artists most likely to appear
-                at upcoming EDM festivals.
-            </p>
+            <h1>Wub & Bass</h1>
+            <h2>Music Festival Lineup Predictor</h2>
+
         </section>
 
         <section class="pb-5">
             <h2 class="h4 text-center mb-4">Choose a festival</h2>
             <div class="row g-4">
+                {% set festival_images = {"Lost Lands": "images/lost-lands.webp", "Bass Canyon": "images/bass-canyon.webp"} %}
+
                 {% for festival in festivals %}
                 <div class="col-md-6">
                     <div class="festival-card">
-                        <h3>{{ festival }}</h3>
-                        <p>
-                            View the top predicted artists for the next {{ festival }} lineup.
-                        </p>
-                        <a class="btn" href="{{ url_for('festival_predictions', festival=festival|lower|replace(' ', '-')) }}">
+                        <img
+                            src="{{ url_for('static', filename=festival_images[festival]) }}"
+                            alt="{{ festival }} logo"
+                            class="festival-logo"
+                        >
+
+                        <a class="btn d-block mx-auto" href="{{ url_for(
+                            'festival_predictions',
+                            festival=festival|lower|replace(' ', '-')
+                        ) }}">
                             View predictions
                         </a>
                     </div>
