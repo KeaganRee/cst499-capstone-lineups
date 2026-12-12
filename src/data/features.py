@@ -142,6 +142,89 @@ def create_historical_features(input_path, output_path):
     features.to_csv(output_path, index=False)
     return features
 
+#create predictions for 2027
+def create_prediction_features(input_path, output_path, prediction_year=2027):
+    df = pd.read_csv(input_path)
+
+    feature_rows = []
+    festivals = sorted(df["festival"].unique())
+    candidates = sorted(df["artist_alias"].unique())
+
+    for festival in festivals:
+        previous_rows = df[df["year"] < prediction_year]
+
+        previous_year_rows = df[
+            (df["festival"] == festival)
+            & (df["year"] == prediction_year - 1)
+        ]
+
+        prior_festival_years = sorted(
+            df[
+                (df["festival"] == festival)
+                & (df["year"] < prediction_year)
+            ]["year"].unique()
+        )
+
+        recent_festival_years = [
+            year for year in prior_festival_years
+            if prediction_year - 3 <= year < prediction_year
+        ]
+        #add all artists to the candidate pool for 2027
+        for artist in candidates:
+            artist_history = previous_rows[
+                previous_rows["artist_alias"] == artist
+            ]
+
+            festival_history = artist_history[
+                artist_history["festival"] == festival
+            ]
+
+            other_festival_history = artist_history[
+                artist_history["festival"] != festival
+            ]
+
+            if festival_history.empty:
+                years_since_appearance = -1
+            else:
+                last_year = festival_history["year"].max()
+                years_since_appearance = prediction_year - last_year
+
+            recent_history = festival_history[
+                festival_history["year"].isin(recent_festival_years)
+            ]
+
+            feature_rows.append({
+                "festival": festival,
+                "year": prediction_year,
+                "artist_alias": artist,
+
+                "artist_total_prior_appearances": len(artist_history),
+                "artist_festival_prior_appearances": len(festival_history),
+                "artist_other_festival_prior_appearances": len(
+                    other_festival_history
+                ),
+                "years_since_festival_appearance": years_since_appearance,
+                "festival_previous_year_size": len(previous_year_rows),
+
+                "artist_appeared_last_year": int(
+                    artist in set(previous_year_rows["artist_alias"])
+                ),
+
+                "artist_appearances_last_3_years": len(recent_history),
+                "artist_years_active": artist_history["year"].nunique(),
+
+                "artist_recent_appearance_rate": len(recent_history)
+                / max(len(recent_festival_years), 1),
+
+                "artist_festival_appearance_rate": len(festival_history)
+                / max(len(prior_festival_years), 1),
+            })
+
+    prediction_features = pd.DataFrame(feature_rows)
+    prediction_features.to_csv(output_path, index=False)
+
+    return prediction_features
+
 if __name__ == "__main__":
     create_historical_features(
         "data/processed/lineups_clean.csv",
