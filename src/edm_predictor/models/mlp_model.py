@@ -353,6 +353,81 @@ def train_mlp_model(
         **preprocessing,
     }
     return model, report, preprocessing
+#This will train the final model with all years including 2026, so that we can predict 2027 lineup
+#It is practically identical to the training model above, but I wanted to separate it so that I know that it is training on exactly what I want it to
+def train_final_mlp_model(
+    data_path=DATA_PATH,
+    end_year=2026,
+    epochs=EPOCHS,
+    learning_rate=LEARNING_RATE,
+    hidden_layers=HIDDEN_LAYERS,
+    seed=SEED,
+):
+    set_seed(seed)
+
+    data = pd.read_csv(data_path)
+    training_data = data[data["year"] <= end_year].copy()
+
+    if training_data.empty:
+        raise ValueError("No training data was found.")
+
+    values, means, standard_deviations, artist_names = features(
+        training_data
+    )
+
+    inputs = torch.tensor(values, dtype=torch.float32)
+    labels = torch.tensor(
+        training_data["appeared"].to_numpy(),
+        dtype=torch.float32,
+    )
+
+    model = LineupMLP(
+        inputs.shape[1],
+        hidden_layers=hidden_layers,
+    )
+
+    loss_function = nn.BCEWithLogitsLoss()
+
+    optimizer = torch.optim.Adam(
+        model.parameters(),
+        lr=learning_rate,
+        weight_decay=0.0001,
+    )
+
+    loss_history = []
+
+    for _ in range(epochs):
+        model.train()
+        optimizer.zero_grad()
+
+        predictions = model(inputs)
+        loss = loss_function(predictions, labels)
+
+        loss.backward()
+        optimizer.step()
+
+        loss_history.append(float(loss.item()))
+
+    preprocessing = {
+        "numeric_means": means.to_dict(),
+        "numeric_standard_deviations": standard_deviations.to_dict(),
+        "artist_names": artist_names,
+    }
+
+    report = {
+        "model": "final_mlp",
+        "training_end_year": end_year,
+        "epochs": epochs,
+        "learning_rate": learning_rate,
+        "hidden_layers": list(hidden_layers),
+        "input_size": inputs.shape[1],
+        "training_rows": len(training_data),
+        "final_training_loss": loss_history[-1],
+        "loss_history": loss_history,
+        **preprocessing,
+    }
+
+    return model, report, preprocessing
 
 #Save model weights and preprocessing data for later
 def save_model(model, report, path=MODEL_OUTPUT):

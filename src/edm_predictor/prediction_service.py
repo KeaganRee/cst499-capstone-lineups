@@ -8,9 +8,9 @@ from src.edm_predictor.models.mlp_model import load_model, predict_lineups
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DATA_PATH = PROJECT_ROOT / "data" / "processed" / "features.csv"
+DEFAULT_DATA_PATH = PROJECT_ROOT / "data" / "processed" / "prediction_2027.csv"
 DEFAULT_MODEL_PATH = PROJECT_ROOT / "models" / "mlp_lineup_model.pt"
-DEFAULT_PREDICTION_YEAR = 2026
+DEFAULT_PREDICTION_YEAR = 2027
 DEFAULT_TOP_N = 20
 
 
