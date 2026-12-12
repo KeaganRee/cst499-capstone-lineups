@@ -466,7 +466,7 @@
         </div>
       </header>
       <section class="claim">
-        <p class="big"  aria-label="My claim">I can create and evaluate a machine learning model including data collection, model refinement, and presentation of results.<br></p>
+        <p class="big"  aria-label="My claim">I can create and evaluate a machine learning model, including data collection, model refinement, and presentation of results.<br></p>
         <p class="who" aria-label="My project">Wub and Bass - Lineup Predictor</p>
       </section>
       <section class="cards" aria-label="My poster cards">
@@ -494,7 +494,7 @@
           <span class="step">Obstacle</span>
           <p class="line"  aria-label="Obstacle or open question title">Working around the limitations of the dataset.</p>
           <p class="sub">
-            <span aria-label="Obstacle or open question summary">The data inherently limited as there are many aspects of the industry that are not publicly accessible. This required some creativity for fine-tuning the training.</span>
+            <span aria-label="Obstacle or open question summary">The data is inherently limited as there are many aspects of the industry that are not publicly accessible. This required some creativity for fine-tuning the training.</span>
           </p>
           <button type="button" data-open="obstacle" class="open">
             Open the obstacle card
@@ -508,7 +508,7 @@
         <button type="button" class="close">Close</button>
         <h2 id="work-heading">The Work</h2>
         <div class="ev">
-          <p aria-label="The work evidence">This project is an machine learning model that predicts the lineups of future music festivals. For this specific application, it is focused solely on two electronic dance music festivals, Lost Lands and Bass Canyon. The model takes in all previous lineups of each festival over the course of their lifespans and uses factors like artist frequency and performance recency to base its predictions. The model uses 10 historical features in the data to predict the probability of the top 10 possible artists to perform during the 2027 festival season. I used a 2-layer multi-layer perceptron with each layer having a linear regression component and a ReLU activation layer. This means that the data is fed in through one layer, the model makes connections between the inputs, and those connections are fed to the second layer before being outputted into final predictions. Most of the work is done on the backend, but the linked demonstration summarizes the end result of the model’s predictions.<br></p>
+          <p aria-label="The work evidence">This project is a machine learning model that predicts the lineups of future music festivals. This application focuses solely on two electronic dance music festivals, Lost Lands and Bass Canyon. The model takes in all previous lineups of each festival over the course of their lifespans and uses factors like artist frequency and performance recency to base its predictions. The model uses 10 historical features in the data to predict the probability of the top 10 possible artists to perform during the 2027 festival season. I used a 2-layer multi-layer perceptron with each layer having a linear regression component and a ReLU activation layer. This means that the data is fed in through one layer, the model makes connections between the inputs, and those connections are fed to the second layer before being used to generate final predictions. Most of the work is done on the backend, but the linked demonstration summarizes the end result of the model’s predictions.<br></p>
           <label>Evidence:</label>
             <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm poster-home-link">Go to Demo</a>
           <p>
@@ -517,7 +517,7 @@
         </div>
         <br>
         <h3>Future plans:</h3>
-        <p aria-label="The work interpretation">Although the predictions are not as dramatic as I would like them to be (around 50%), the basic eye test seems pretty accurate to artists who are relevant and likely to show up. For the future of this project, I want to do two things. The first is to implement more festivals than just the two that I focused on for this, and the second is to implement a planning system that allows users to pick out their favorite artists and make schedules for future festivals and recommendations for what festivals they should attend. I want the application to be a hub where festival enjoyers can go to find new festivals, plan their events, learn more about their favorite artists, and have more confidence in committing to big trips.</p>
+        <p aria-label="The work interpretation">Although the predictions are not as dramatic as I would like them to be (around 50%), the basic eye test seems pretty accurate to artists who are relevant and likely to show up. For the future of this project, I want to do two things. The first is to implement more festivals than just the two that I focused on for this, and the second is to implement a planning system that allows users to pick out their favorite artists and make schedules for future festivals and recommendations for what festivals they should attend. I want the application to be a hub where festivalgoers can go to find new festivals, plan their events, learn more about their favorite artists, and have more confidence in committing to big trips.</p>
         <h3>A note on AI usage:</h3>
         <p aria-label="AI process">AI was used as a tool to check and refine syntax and logic errors. There was no generative AI usage in any of the documentation, reports, or any writing that is not code-related. AI also helped to create timelines for the project, work through design problems, and debug code sections. Although it is not preferred, using AI for this project was very helpful in supplementing busy work so that more focus can be put on data collection and system design. </p>
       </div>
@@ -528,7 +528,7 @@
         <h2 id="decision-heading">Decision</h2>
         <div class="ev">
           <h3>Evidence</h3>
-          <p aria-label="Decision evidence">It would be easy to over-complicate this project by trying to use a more sophisticated neural network architecture, but this project taught me that it is not always to use the most impressive looking tool for every job. Trying to implement a deep learning model into a project with a smaller data set ended up making the design process much harder than it should have been. I found that I got better results using a simpler, 2-3 layer logistic regression model performed sufficiently without eating up too many resources. This turned out to be the best decision for this project as it allowed me to better communicate what the model does and make it more accessible for a wider audience to understand.</p>
+          <p aria-label="Decision evidence">It would be easy to over-complicate this project by trying to use a more sophisticated neural network architecture, but this project taught me that it is not always best to use the most impressive looking tool for every job. Trying to implement a deep learning model into a project with a smaller data set ended up making the design process much harder than it should have been. I found that I got better results using a simpler neural network performed sufficiently without eating up too many resources. This turned out to be the best decision for this project as it allowed me to better communicate what the model does and make it more accessible for a wider audience to understand.</p>
           <label>Evidence:</label>
           <div class="table-responsive">
     <table class="table table-sm table-bordered table-dark align-middle">
@@ -588,7 +588,7 @@
         </div>
         <br>
         <h3>What it cost me:</h3>
-        <p aria-label="Trade-off">I spent about 2.5 weeks trying to implement a recursive neural network with a large number of hidden layers. but I realized that there were many diminishing returns on trying to make it work. The more complex network performed just as well as a simpler network. This allowed me to spend much more time focusing on how to solve the issues I was having with my data. Overall, the model still needs to improve significantly before I am confident that it is a reliable source of information, but for the time contraint and scope of the project, I am happy with its performance.</p>
+        <p aria-label="Trade-off">I spent about 2.5 weeks trying to implement a recursive neural network with a large number of hidden layers. but I realized that there were diminishing returns on trying to make it work. The more complex network performed just as well as a simpler network. This allowed me to spend much more time focusing on how to solve the issues I was having with my data. Overall, the model still needs to improve significantly before I am confident that it is a reliable source of information, but for the time constraint and scope of the project, I am happy with its performance.</p>
       </div>
     </dialog>
     <dialog class="panel" id="obstacle" aria-labelledby="obstacle-heading">
@@ -597,8 +597,8 @@
         <h2 id="obstacle-heading">Obstacle</h2>
         <div class="ev">
           <h3>Evidence</h3>
-          <p aria-label="Obstacle or open question evidence">When I first started formulating the data set for this project, I was struggling to figure out what pieces of information were necessary to feed into the model. I dedicated the first few weeks of the project to collecting data (which I had to do manually), and during this process, it was apparent that there were many aspects of the industry that were not publicly accessible. This made for a big problem when trying to find data to train the model on. My workaround for this issue was creating new data from what I already had. The dataset already had every artists' previous appearances and the years that they performed, so I used those statistics to train the model. Factors like how often the artist appeared, how long it has been since their last appearance, and which specific festival they performed at all turned out to be useful information that I could train the model on.</p>
-          <p aria-label="Obstacle or open question evidence">The limitations of the data were still apparent as I ended up having many rows that were identical to each other. This led to the model outputting equal probabilities for every artist that had the same statistics. I realized that the problem was sourced from each artist lacking a unique identifier, so I implemented a one-hot encoding per artist, which allowed the model to distinguish each performer from each other.</p>
+          <p aria-label="Obstacle or open question evidence">When I first started formulating the data set for this project, I was struggling to figure out what pieces of information were necessary to feed into the model. I dedicated the first few weeks of the project to collecting data (which I had to do manually), and during this process, it was apparent that there were many aspects of the industry that were not publicly accessible. This made for a big problem when trying to find data to train the model on. My workaround for this issue was creating new data from what I already had. The dataset already had each artists' previous appearances and the years that they performed, so I used those statistics to train the model. Factors like how often the artist appeared, how long it has been since their last appearance, and which specific festival they performed at all turned out to be useful information that I could train the model on.</p>
+          <p aria-label="Obstacle or open question evidence">The limitations of the data were still apparent as I ended up having many rows that were identical to each other. This led to the model outputting equal probabilities for every artist that had the same statistics. I realized that the problem was caused by each artist lacking a unique identifier, so I implemented a one-hot encoding per artist, which allowed the model to distinguish among the performers.</p>
             <h3 class="h5 mt-4">Raw lineup data collected</h3>
 
             <p>
