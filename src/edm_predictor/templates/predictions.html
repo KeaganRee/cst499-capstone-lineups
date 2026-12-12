@@ -35,6 +35,7 @@
                     <tr>
                         <th scope="col">Rank</th>
                         <th scope="col">Artist</th>
+                        <th scope="col">Estimated Probability</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -42,6 +43,7 @@
                     <tr>
                         <th scope="row">{{ loop.index }}</th>
                         <td>{{ prediction.artist }}</td>
+                        <td>{{ "%.1f"|format(prediction.predicted_probability * 100) }}%</td>
                     </tr>
                     {% endfor %}
                 </tbody>
