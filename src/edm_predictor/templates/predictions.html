@@ -38,7 +38,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {% for prediction in predictions %}
+                    {% for prediction in predictions[:10] %}
                     <tr>
                         <th scope="row">{{ loop.index }}</th>
                         <td>{{ prediction.artist }}</td>

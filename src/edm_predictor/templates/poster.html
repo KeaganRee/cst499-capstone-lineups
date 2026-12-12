@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Build your Interactive Poster</title>
+  <title>Interactive Poster</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <style>
@@ -452,7 +452,7 @@
   </style>
 </head>
 <body>
-  <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm poster-home-link">Back to Demo</a>
+  <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm poster-home-link">Go to Demo</a>
     <main class="screen" id="screen">
       <header class="title">
         <div class="inst">
@@ -462,22 +462,19 @@
           </div>
         </div>
         <div class="person">
-          <span class="slot name" contenteditable="plaintext-only" aria-label="Student name">Kyan Lee</span><span class="slot conc" contenteditable="plaintext-only" aria-label="Concentration">Data Science</span>
+          <span class="slot name" aria-label="Student name">Kyan Lee</span><span class="slot conc" aria-label="Concentration">Data Science</span>
         </div>
       </header>
       <section class="claim">
-        <p class="big" contenteditable="plaintext-only" aria-label="My claim">I can create and evaluate a machine 
-learning model including data collection, 
-model refinement, and presentation of results.<br></p>
-        <p class="who" contenteditable="plaintext-only" aria-label="My project">Capstone: Wub and Bass - Lineup Predictor</p>
+        <p class="big"  aria-label="My claim">I can create and evaluate a machine learning model including data collection, model refinement, and presentation of results.<br></p>
+        <p class="who" aria-label="My project">Wub and Bass - Lineup Predictor</p>
       </section>
       <section class="cards" aria-label="My poster cards">
         <div class="card work">
-          <span class="step">The work</span>
-          <p class="line" contenteditable="plaintext-only" aria-label="The work title">A machine learning model that predicts EDM music festival lineups</p>
+          <span class="step">The Work</span>
+          <p class="line" aria-label="The work title">A machine learning model that predicts EDM music festival lineups</p>
           <p class="sub">
-            <b>Why it matters:</b>
-            <span contenteditable="plaintext-only" aria-label="The work summary">As the prices of music festivals, airfares, and hotel stays rise, it is becoming even more essential to think ahead and get the jump on festival planning.</span>
+            <span aria-label="The work summary">As the prices of music festivals, airfares, and hotel stays rise, it is becoming even more essential to think ahead and get the jump on festival planning.</span>
           </p>
           <button type="button" data-open="work" class="open">
             Open the work card
@@ -485,46 +482,44 @@ model refinement, and presentation of results.<br></p>
         </div>
         <div class="card decision">
           <span class="step">Decision</span>
-          <p class="line" contenteditable="plaintext-only" aria-label="Decision title">Using a simple model architecture to avoid over-complicating the predictor.</p>
+          <p class="line" aria-label="Decision title">Keep things simple and avoid overcomplicating the project unnecessarily.</p>
           <p class="sub">
-            <b>Because:</b>
-            <span contenteditable="plaintext-only" aria-label="Decision summary">Large and complex neural networks can be very capable, but with the size of the dataset, choosing a more straight-forward approach to the model would be much better.</span>
+            <span aria-label="Decision summary">The temptation to implement advanced machine learning concepts to show off would only hurt the development of the project. Avoid forcing the round peg into a square hole. </span>
           </p>
           <button type="button" data-open="decision" class="open">
             Open the decision card
           </button>
         </div>
         <div class="card obstacle">
-          <span class="step">Obstacle or open question</span>
-          <p class="line" contenteditable="plaintext-only" aria-label="Obstacle or open question title">Figuring out what factors would best improve the predictions of the model.</p>
+          <span class="step">Obstacle</span>
+          <p class="line"  aria-label="Obstacle or open question title">Working around the limitations of the dataset.</p>
           <p class="sub">
-            <b>What I did or will try:</b>
-            <span contenteditable="plaintext-only" aria-label="Obstacle or open question summary">The data inherently limited as there are many aspects of the industry that are not publicly accessible. This required some creativity for fine-tuning the training.</span>
+            <span aria-label="Obstacle or open question summary">The data inherently limited as there are many aspects of the industry that are not publicly accessible. This required some creativity for fine-tuning the training.</span>
           </p>
           <button type="button" data-open="obstacle" class="open">
-            Open the obstacle or open question card
+            Open the obstacle card
           </button>
         </div>
       </section>
-      <p class="now" contenteditable="plaintext-only" aria-label="Current status"></p>
+      <p class="now" aria-label="Current status"></p>
     </main>
     <dialog class="panel" id="work" aria-labelledby="work-heading">
       <div class="sheet">
         <button type="button" class="close">Close</button>
-        <h2 id="work-heading">The work</h2>
+        <h2 id="work-heading">The Work</h2>
         <div class="ev">
-          <h3>Evidence</h3>
-          <p contenteditable="plaintext-only" aria-label="The work evidence">This project is an ML model that predicts the lineups of future music festivals. For this specific application, it is focused solely on two electronic dance music festivals, Lost Lands and Bass Canyon. The model takes in all previous lineups of each festival over the course of their lifespans and uses artist frequency and recency to base its predictions. All of the historical lineup data was hand-collected and added up to about 2000 rows of useable data for the model. The model uses a handful of historical features in the data to predict the probability of the top 20 possible artists to perform at the 2027 show.<br></p>
-          <label>Evidence link
-            <input class="evidence-link" type="url" placeholder="https://…" aria-label="The work evidence link" value="[Simple web app]"></label>
+          <p aria-label="The work evidence">This project is an machine learning model that predicts the lineups of future music festivals. For this specific application, it is focused solely on two electronic dance music festivals, Lost Lands and Bass Canyon. The model takes in all previous lineups of each festival over the course of their lifespans and uses factors like artist frequency and performance recency to base its predictions. The model uses 10 historical features in the data to predict the probability of the top 10 possible artists to perform during the 2027 festival season. I used a 2-layer multi-layer perceptron with each layer having a linear regression component and a ReLU activation layer. This means that the data is fed in through one layer, the model makes connections between the inputs, and those connections are fed to the second layer before being outputted into final predictions. Most of the work is done on the backend, but the linked demonstration summarizes the end result of the model’s predictions.<br></p>
+          <label>Evidence:</label>
+            <a href="{{ url_for('home') }}" class="btn btn-outline-light btn-sm poster-home-link">Go to Demo</a>
           <p>
             <a class="evidence-target" target="_blank" rel="noopener" hidden="">Open evidence</a>
           </p>
         </div>
-        <h3>What I’m still not sure about</h3>
-        <p contenteditable="plaintext-only" aria-label="The work interpretation">For the future of this project, I want to do two things. The first is to implement more festivals than just the two that I focused on for this, and the second is to implement a planning system that allows users to pick out their favorite artists and make schedules for future festivals and recommendations for what festivals they should attend. I want the application to be a hub where festival enjoyers can go to find new festivals, plan their events, learn more about their favorite artists, and have more confidence in committing to big trips.</p>
-        <h3>How I worked with AI</h3>
-        <p contenteditable="plaintext-only" aria-label="AI process">AI was used as a tool to check and refine syntax and logic errors. There was no generative AI usage in any of the documentation, reports, or any writing that is not code-related. AI also helped to create timelines for the project, work through design problems, and debug code sections. Although it is not preferred, using AI for this project was very helpful in supplementing busy work so that more focus can be put on data collection and system design. </p>
+        <br>
+        <h3>Future plans:</h3>
+        <p aria-label="The work interpretation">For the future of this project, I want to do two things. The first is to implement more festivals than just the two that I focused on for this, and the second is to implement a planning system that allows users to pick out their favorite artists and make schedules for future festivals and recommendations for what festivals they should attend. I want the application to be a hub where festival enjoyers can go to find new festivals, plan their events, learn more about their favorite artists, and have more confidence in committing to big trips.</p>
+        <h3>A note on AI usage:</h3>
+        <p aria-label="AI process">AI was used as a tool to check and refine syntax and logic errors. There was no generative AI usage in any of the documentation, reports, or any writing that is not code-related. AI also helped to create timelines for the project, work through design problems, and debug code sections. Although it is not preferred, using AI for this project was very helpful in supplementing busy work so that more focus can be put on data collection and system design. </p>
       </div>
     </dialog>
     <dialog class="panel" id="decision" aria-labelledby="decision-heading">
@@ -533,32 +528,204 @@ model refinement, and presentation of results.<br></p>
         <h2 id="decision-heading">Decision</h2>
         <div class="ev">
           <h3>Evidence</h3>
-          <p contenteditable="plaintext-only" aria-label="Decision evidence">It would be easy to over-complicate this project by trying to use a more sophisticated neural network architecture, but this project taught me that it is not always to use the most impressive looking tool for every job. Trying to implement a deep learning model into a project with a smaller data set ended up making the design process much harder than it should have been. I found that I got better results using a simpler, 2-3 layer logistic regression model performed sufficiently without eating up too many resources. This turned out to be the best decision for this project as it allowed me to better communicate what the model does and make it more accessible for a wider audience to understand.</p>
-          <label>Evidence link
-            <input class="evidence-link" type="url" placeholder="https://…" aria-label="Decision evidence link" value="[Jupyter Notebook comparing simple vs. advanced approach]"></label>
+          <p aria-label="Decision evidence">It would be easy to over-complicate this project by trying to use a more sophisticated neural network architecture, but this project taught me that it is not always to use the most impressive looking tool for every job. Trying to implement a deep learning model into a project with a smaller data set ended up making the design process much harder than it should have been. I found that I got better results using a simpler, 2-3 layer logistic regression model performed sufficiently without eating up too many resources. This turned out to be the best decision for this project as it allowed me to better communicate what the model does and make it more accessible for a wider audience to understand.</p>
+          <label>Evidence:</label>
+          <div class="table-responsive">
+    <table class="table table-sm table-bordered table-dark align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Split</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Precision</th>
+                <th scope="col">Recall</th>
+                <th scope="col">F1</th>
+                <th scope="col">True Positive</th>
+                <th scope="col">True Negative</th>
+                <th scope="col">False Positive</th>
+                <th scope="col">False Negative</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Train</th>
+                <td>0.8024</td>
+                <td>0.8856</td>
+                <td>0.5946</td>
+                <td>0.7115</td>
+                <td>836</td>
+                <td>1917</td>
+                <td>108</td>
+                <td>570</td>
+            </tr>
+            <tr>
+                <th scope="row">Validation</th>
+                <td>0.7728</td>
+                <td>0.5769</td>
+                <td>0.4934</td>
+                <td>0.5319</td>
+                <td>150</td>
+                <td>748</td>
+                <td>110</td>
+                <td>154</td>
+            </tr>
+            <tr>
+                <th scope="row">Test</th>
+                <td>0.7862</td>
+                <td>0.5468</td>
+                <td>0.4867</td>
+                <td>0.5150</td>
+                <td>146</td>
+                <td>865</td>
+                <td>121</td>
+                <td>154</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
           <p>
             <a class="evidence-target" target="_blank" rel="noopener" hidden="">Open evidence</a>
           </p>
         </div>
+        <br>
         <h3>What it cost me</h3>
-        <p contenteditable="plaintext-only" aria-label="Trade-off">I spent about 2.5 weeks trying to implement a recursive neural network with a large number of hidden layers. but I realized that there were many diminishing returns on trying to make it work. The more complex network performed just as well as a simpler network. I wasn't able to spend as much time making the front end of the project because I wasted a good amount of time trying to fit a tool that was too advanced for the problem that I had.</p>
+        <p aria-label="Trade-off">I spent about 2.5 weeks trying to implement a recursive neural network with a large number of hidden layers. but I realized that there were many diminishing returns on trying to make it work. The more complex network performed just as well as a simpler network. This allowed me to spend much more time focusing on how to solve the issues I was having with my data. Overall, the model still needs to improve significantly before I am confident that it is a reliable source of information, but for the time contraint and scope of the project, I am happy with its performance.</p>
       </div>
     </dialog>
     <dialog class="panel" id="obstacle" aria-labelledby="obstacle-heading">
       <div class="sheet">
         <button type="button" class="close">Close</button>
-        <h2 id="obstacle-heading">Obstacle or open question</h2>
+        <h2 id="obstacle-heading">Obstacle</h2>
         <div class="ev">
           <h3>Evidence</h3>
-          <p contenteditable="plaintext-only" aria-label="Obstacle or open question evidence">When I first started formulating the data set for this project, I was struggling to figure out what pieces of information were necessary to feed into the model. I dedicated the first few weeks of the project to collecting data (which I had to do manually), and during this process, it was apparent that there were many aspects of the industry that were not publicly accessible. This made for a big problem when trying to find data to train the model on. My workaround for this issue was simply creating new data from what I already had. The dataset already had every artists' previous appearances and the years that they performed, so I used those statistics to train the model. Factors like how often the artist appeared, how long it has been since their last appearance, and which specific festival they performed at all turned out to be useful information that led to fairly accurate predictions.</p>
-          <label>Evidence link
-            <input class="evidence-link" type="url" placeholder="https://…" aria-label="Obstacle or open question evidence link" value="[Jupyter Notebook showing accuracy of predictions with the specific features chosen]"></label>
+          <p aria-label="Obstacle or open question evidence">When I first started formulating the data set for this project, I was struggling to figure out what pieces of information were necessary to feed into the model. I dedicated the first few weeks of the project to collecting data (which I had to do manually), and during this process, it was apparent that there were many aspects of the industry that were not publicly accessible. This made for a big problem when trying to find data to train the model on. My workaround for this issue was creating new data from what I already had. The dataset already had every artists' previous appearances and the years that they performed, so I used those statistics to train the model. Factors like how often the artist appeared, how long it has been since their last appearance, and which specific festival they performed at all turned out to be useful information that I could train the model on.</p>
+          <p aria-label="Obstacle or open question evidence">The limitations of the data were still apparent as I ended up having many rows that were identical to each other. This led to the model outputting equal probabilities for every artist that had the same statistics. I realized that the problem was sourced from each artist lacking a unique identifier, so I implemented a one-hot encoding per artist, which allowed the model to distinguish each performer from each other.</p>
+            <h3 class="h5 mt-4">Raw lineup data collected</h3>
+
+            <p>
+                These are examples of the original lineup information collected before
+                preprocessing and feature engineering.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-dark align-middle">
+                    <thead>
+                        <tr>
+                            <th>Festival</th>
+                            <th>Year</th>
+                            <th>Artist</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Lost Lands</td>
+                            <td>2024</td>
+                            <td>Excision</td>
+                            <td>Solo</td>
+                        </tr>
+                        <tr>
+                            <td>Bass Canyon</td>
+                            <td>2024</td>
+                            <td>Kai Wachi</td>
+                            <td>Solo</td>
+                        </tr>
+                        <tr>
+                            <td>Lost Lands</td>
+                            <td>2023</td>
+                            <td>Wooli</td>
+                            <td>Solo</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="h5 mt-4">Final feature data used by the model</h3>
+
+            <p>
+                Feature engineering converts lineup history into numerical values that
+                describe each artist's previous appearances and recent activity.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-dark align-middle">
+                    <thead>
+                        <tr>
+                            <th>Festival</th>
+                            <th>Year</th>
+                            <th>Artist</th>
+                            <th>Total prior</th>
+                            <th>Festival prior</th>
+                            <th>Other festivals</th>
+                            <th>Years since</th>
+                            <th>Previous size</th>
+                            <th>Last year</th>
+                            <th>Last 3 years</th>
+                            <th>Years active</th>
+                            <th>Recent rate</th>
+                            <th>Festival rate</th>
+                            <th>Appeared</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bass Canyon</td>
+                            <td>2026</td>
+                            <td>Excision</td>
+                            <td>14</td>
+                            <td>6</td>
+                            <td>8</td>
+                            <td>1</td>
+                            <td>96</td>
+                            <td>1</td>
+                            <td>3</td>
+                            <td>8</td>
+                            <td>1.00</td>
+                            <td>0.86</td>
+                            <td>1</td>
+                        </tr>
+                        <tr>
+                            <td>Bass Canyon</td>
+                            <td>2026</td>
+                            <td>Kai Wachi</td>
+                            <td>9</td>
+                            <td>3</td>
+                            <td>6</td>
+                            <td>2</td>
+                            <td>96</td>
+                            <td>0</td>
+                            <td>1</td>
+                            <td>6</td>
+                            <td>0.33</td>
+                            <td>0.43</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>Bass Canyon</td>
+                            <td>2026</td>
+                            <td>Wooli</td>
+                            <td>15</td>
+                            <td>7</td>
+                            <td>8</td>
+                            <td>1</td>
+                            <td>96</td>
+                            <td>1</td>
+                            <td>3</td>
+                            <td>8</td>
+                            <td>1.00</td>
+                            <td>1.00</td>
+                            <td>1</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
           <p>
             <a class="evidence-target" target="_blank" rel="noopener" hidden="">Open evidence</a>
           </p>
         </div>
+        <br>
         <h3>What it cost me</h3>
-        <p contenteditable="plaintext-only" aria-label="Trade-off">I collected all of the data I needed, but ended up dropping many columns in the data set because they were not important to the predictions. Data collection took a few weeks (working about an hour a day) because there was no reliable database online for all of the previous lineup information. This costed a lot of time. However, after dropping the unnecessary information made picking features for the model much more straightforward.</p>
+        <p aria-label="Trade-off">I collected all of the data I needed, but ended up dropping many columns in the data set because they were not important to the predictions. Data collection took a few weeks (working about an hour a day) because there was no reliable database online for all of the previous lineup information. This costed a lot of time. However, after dropping the unnecessary information made picking features for the model much more straightforward.</p>
       </div>
     </dialog>
     <script>

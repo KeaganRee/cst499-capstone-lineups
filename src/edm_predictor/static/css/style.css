@@ -70,3 +70,28 @@ body {
     object-fit: contain;
     margin-bottom: 1.5rem;
 }
+
+/* Keep evidence content inside the poster card */
+.sheet,
+.ev,
+.modal-body {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+/* Make wide tables scroll inside the card */
+.table-responsive {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Keep the table wide enough to read while scrolling */
+.table-responsive table {
+    min-width: 700px;
+    margin-bottom: 0;
+}
