@@ -1,4 +1,4 @@
-"""Development entry point for the Flask application."""
+""" Run this file to start up the app using the predictions from the pre-trained model"""
 
 from src.edm_predictor import app
 
